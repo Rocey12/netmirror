@@ -80,22 +80,22 @@ class NfHomeRow extends StatelessWidget {
                         placeholder: (context, url) => Container(
                           width: imageWidth,
                           height: imageHeight,
-                          color: const Color(0xFF1A1A1A),
+                          color: const Color(0xFF1E293B),
                           child: const Center(
                             child: Icon(
                               Icons.movie_outlined,
-                              color: Color(0xFF555555),
+                              color: Color(0xFF475569),
                             ),
                           ),
                         ),
                         errorWidget: (context, url, error) => Container(
                           width: imageWidth,
                           height: imageHeight,
-                          color: const Color(0xFF1A1A1A),
+                          color: const Color(0xFF1E293B),
                           child: const Center(
                             child: Icon(
                               Icons.broken_image_outlined,
-                              color: Color(0xFF555555),
+                              color: Color(0xFF475569),
                             ),
                           ),
                         ),

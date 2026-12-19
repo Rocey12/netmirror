@@ -80,92 +80,125 @@ class _InitialScreenState extends ConsumerState<InitialScreen>
 
   @override
   Widget build(BuildContext context) {
+    // NetMirror 3.1 identity: slate #0f172a loader/error screens, red "N"
+    // logo, red spinner, and the official "Something Went Wrong / Retry"
+    // error state (styles taken from the 3.1 APK decompiled bundle).
+    // Session logic above is unchanged: no login ad, no counter.
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFF0F172A),
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        surfaceTintColor: Colors.black,
+        backgroundColor: const Color(0xFF0F172A),
+        surfaceTintColor: const Color(0xFF0F172A),
         title: windowDragArea(),
         elevation: 0,
       ),
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.35),
-            radius: 1.1,
-            colors: [Color(0xFF2A0608), Colors.black],
-            stops: [0.0, 0.75],
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FadeTransition(
-              opacity: Tween<double>(begin: 0.75, end: 1).animate(
-                CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
-              ),
-              child: Image.asset(
-                "assets/logos/netflix.png",
-                height: 110,
-                width: 110,
-              ),
-            ),
-            const SizedBox(height: 18),
-            const Text(
-              "NETMIRROR",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 6,
-              ),
-            ),
-            const SizedBox(height: 36),
-            if (_failed) ...[
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 32),
-                child: Text(
-                  "Couldn't connect. Check your internet and try again.",
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (_failed) ...[
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 60,
+                  color: Color(0xFF475569),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "Something Went Wrong",
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white70, fontSize: 15),
-                ),
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _initial,
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFE50914),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 36,
-                    vertical: 14,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  style: TextStyle(
+                    color: Color(0xFFF8FAFC),
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                child: const Text(
-                  "Try Again",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                const SizedBox(height: 8),
+                const Text.rich(
+                  TextSpan(
+                    text:
+                        "We couldn't load the content.\n"
+                        "Please visit our Website to Download New App.\n\n",
+                    children: [
+                      TextSpan(
+                        text: "https://netmirror.app",
+                        style: TextStyle(
+                          color: Colors.yellow,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
                 ),
-              ),
-            ] else ...[
-              const SizedBox(
-                width: 34,
-                height: 34,
-                child: CircularProgressIndicator(
-                  color: Color(0xFFE50914),
-                  strokeWidth: 3,
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: _initial,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF0000),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  icon: const Icon(Icons.refresh, size: 20),
+                  label: const Text(
+                    "Retry",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              Text(
-                _slow ? "Still connecting, almost there..." : "Loading...",
-                style: const TextStyle(color: Colors.white70, fontSize: 15),
-              ),
+              ] else ...[
+                FadeTransition(
+                  opacity: Tween<double>(begin: 0.75, end: 1).animate(
+                    CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
+                  ),
+                  child: Image.asset(
+                    "assets/logos/netmirror.png",
+                    height: 110,
+                    width: 110,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text.rich(
+                  TextSpan(
+                    text: "Net",
+                    style: TextStyle(color: Color(0xFFE50914)),
+                    children: [
+                      TextSpan(
+                        text: "Mirror",
+                        style: TextStyle(color: Color(0xFFF8FAFC)),
+                      ),
+                    ],
+                  ),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 36),
+                const SizedBox(
+                  width: 55,
+                  height: 55,
+                  child: CircularProgressIndicator(
+                    color: Color(0xFFE50914),
+                    strokeWidth: 4,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  _slow ? "Still connecting, almost there..." : "Loading...",
+                  style: const TextStyle(
+                    color: Color(0xFF94A3B8),
+                    fontSize: 15,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

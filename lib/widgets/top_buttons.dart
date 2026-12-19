@@ -23,8 +23,8 @@ class TopbarButtons {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3),
       child: Material(
-        color: Colors.black.withValues(alpha: 0.45),
-        shape: const CircleBorder(side: BorderSide(color: Color(0x33FFFFFF))),
+        color: const Color(0xFF0F172A).withValues(alpha: 0.55),
+        shape: const CircleBorder(side: BorderSide(color: Color(0xFF475569))),
         clipBehavior: Clip.antiAlias,
         child: IconButton(
           onPressed: onPressed,

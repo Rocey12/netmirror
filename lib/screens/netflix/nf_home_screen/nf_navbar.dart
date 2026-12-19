@@ -26,7 +26,7 @@ class NfNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const sClr = Colors.white;
-    const usClr = Colors.white60;
+    const usClr = Color(0xFF94A3B8);
 
     final imgWidget = ClipRRect(
       borderRadius: BorderRadius.circular(3),
@@ -84,9 +84,9 @@ class NfNavBar extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.82),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.88),
             border: const Border(
-              top: BorderSide(color: Color(0xFF262626), width: 0.7),
+              top: BorderSide(color: Color(0xFF334155), width: 0.7),
             ),
           ),
           child: SafeArea(

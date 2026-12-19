@@ -55,19 +55,24 @@ void main() async {
   runApp(ProviderScope(overrides: [], child: MainApp()));
 }
 
-/// Premium cinema palette: true black surfaces, Netflix-style red accent.
+/// NetMirror 3.1 identity palette (from official APK decompiled styles):
+/// slate background #0f172a, muted slate #475569/#94a3b8, text #f8fafc,
+/// Netflix red #e50914, accents #ff8f00 / #028fdb.
 const themeColor = Color(0xFFE50914);
 const kAccent = Color(0xFFE50914);
-const kSurface = Color(0xFF141414);
-const kSurfaceElevated = Color(0xFF1F1F1F);
+const kBackground = Color(0xFF0F172A);
+const kSurface = Color(0xFF1E293B);
+const kSurfaceElevated = Color(0xFF334155);
+const kMuted = Color(0xFF94A3B8);
 const darkScheme = ColorScheme.dark(
   primary: kAccent,
   onPrimary: Colors.white,
-  secondary: Color(0xFFF5C518),
+  secondary: Color(0xFFFF8F00),
+  tertiary: Color(0xFF028FDB),
   surface: kSurface,
-  onSurface: Colors.white,
+  onSurface: Color(0xFFF8FAFC),
   surfaceContainerHighest: kSurfaceElevated,
-  outline: Color(0xFF333333),
+  outline: Color(0xFF475569),
   error: Color(0xFFFF6B6B),
 );
 
@@ -151,8 +156,8 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: darkScheme,
-    scaffoldBackgroundColor: Colors.black,
-    canvasColor: Colors.black,
+    scaffoldBackgroundColor: kBackground,
+    canvasColor: kBackground,
     splashFactory: InkRipple.splashFactory,
     textTheme: const TextTheme(
       headlineSmall: TextStyle(
@@ -173,11 +178,11 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
       ),
       bodyLarge: TextStyle(color: Colors.white, fontSize: 16, height: 1.35),
       bodyMedium: TextStyle(
-        color: Color(0xFFE5E5E5),
+        color: Color(0xFFF8FAFC),
         fontSize: 14,
         height: 1.35,
       ),
-      bodySmall: TextStyle(color: Color(0xFFB3B3B3), fontSize: 12),
+      bodySmall: TextStyle(color: kMuted, fontSize: 12),
       labelLarge: TextStyle(
         color: Colors.white,
         fontSize: 14,
@@ -187,9 +192,9 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     appBarTheme: AppBarTheme(
       toolbarHeight: isDesk ? 28 : 52,
       centerTitle: false,
-      backgroundColor: Colors.black,
+      backgroundColor: kBackground,
       surfaceTintColor: Colors.transparent,
-      foregroundColor: Colors.white,
+      foregroundColor: Color(0xFFF8FAFC),
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
@@ -206,11 +211,11 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFF262626)),
+        side: const BorderSide(color: Color(0xFF334155)),
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: const Color(0xFF262626),
+      backgroundColor: kSurface,
       selectedColor: Colors.white,
       labelStyle: const TextStyle(
         color: Colors.white,
@@ -220,7 +225,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         color: Colors.black,
         fontWeight: FontWeight.w700,
       ),
-      side: const BorderSide(color: Color(0xFF3A3A3A)),
+      side: const BorderSide(color: Color(0xFF475569)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -245,17 +250,17 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: const Color(0xFF1F1F1F),
-      hintStyle: const TextStyle(color: Color(0xFF8C8C8C)),
-      prefixIconColor: const Color(0xFFB3B3B3),
+      fillColor: kSurface,
+      hintStyle: const TextStyle(color: kMuted),
+      prefixIconColor: kMuted,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF333333)),
+        borderSide: const BorderSide(color: Color(0xFF475569)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF333333)),
+        borderSide: const BorderSide(color: Color(0xFF475569)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -263,38 +268,36 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
       ),
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-      backgroundColor: Colors.black,
+      backgroundColor: kBackground,
       selectedItemColor: Colors.white,
-      unselectedItemColor: Color(0xFF9E9E9E),
+      unselectedItemColor: kMuted,
       type: BottomNavigationBarType.fixed,
       elevation: 0,
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.black,
-      indicatorColor: const Color(0xFF262626),
+      backgroundColor: kBackground,
+      indicatorColor: kSurfaceElevated,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontSize: 11,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
               : FontWeight.w500,
-          color: states.contains(WidgetState.selected)
-              ? Colors.white
-              : const Color(0xFF9E9E9E),
+          color: states.contains(WidgetState.selected) ? Colors.white : kMuted,
         ),
       ),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Color(0xFF141414),
+      backgroundColor: kSurface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       showDragHandle: true,
-      dragHandleColor: Color(0xFF555555),
+      dragHandleColor: Color(0xFF475569),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: const Color(0xFF1A1A1A),
+      backgroundColor: kSurface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       titleTextStyle: const TextStyle(
@@ -302,21 +305,21 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         fontSize: 18,
         fontWeight: FontWeight.w700,
       ),
-      contentTextStyle: const TextStyle(color: Color(0xFFD6D6D6), fontSize: 14),
+      contentTextStyle: const TextStyle(color: kMuted, fontSize: 14),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: const Color(0xFF262626),
+      backgroundColor: kSurfaceElevated,
       contentTextStyle: const TextStyle(color: Colors.white),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: kAccent,
-      linearTrackColor: Color(0xFF333333),
-      circularTrackColor: Color(0xFF333333),
+      linearTrackColor: Color(0xFF334155),
+      circularTrackColor: Color(0xFF334155),
     ),
     dividerTheme: const DividerThemeData(
-      color: Color(0xFF262626),
+      color: Color(0xFF334155),
       thickness: 0.7,
       space: 1,
     ),
@@ -328,11 +331,11 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) return Colors.white;
-        return const Color(0xFFB3B3B3);
+        return kMuted;
       }),
       trackColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) return kAccent;
-        return const Color(0xFF3A3A3A);
+        return const Color(0xFF475569);
       }),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
@@ -345,7 +348,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: Colors.black,
+        systemNavigationBarColor: kBackground,
         systemNavigationBarIconBrightness: Brightness.light,
       ),
     );
