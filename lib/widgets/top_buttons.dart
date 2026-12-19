@@ -8,40 +8,56 @@ class TopbarButtons {
   factory TopbarButtons() => _instance;
   TopbarButtons._internal();
 
+  static Widget _glass({
+    required VoidCallback onPressed,
+    required IconData icon,
+    required String tooltip,
+  }) {
+    if (isDesk) {
+      return IconButton(
+        onPressed: onPressed,
+        tooltip: tooltip,
+        icon: Icon(icon, size: 18, color: Colors.white),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      child: Material(
+        color: Colors.black.withValues(alpha: 0.45),
+        shape: const CircleBorder(side: BorderSide(color: Color(0x33FFFFFF))),
+        clipBehavior: Clip.antiAlias,
+        child: IconButton(
+          onPressed: onPressed,
+          tooltip: tooltip,
+          constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+          padding: EdgeInsets.zero,
+          icon: Icon(icon, size: 21, color: Colors.white),
+        ),
+      ),
+    );
+  }
+
   static Widget settingsBtn(BuildContext context) {
-    return IconButton(
-      onPressed: () {
-        context.push("/settings");
-      },
-      icon: isDesk
-          ? const Icon(Icons.settings, size: 18)
-          : const Icon(Icons.settings, size: 24, color: Colors.white),
+    return _glass(
+      onPressed: () => context.push("/settings"),
+      icon: Icons.settings_outlined,
+      tooltip: "Settings",
     );
   }
 
   static Widget downloadsBtn(BuildContext context) {
-    return IconButton(
-      onPressed: () {
-        GoRouter.of(context).push("/downloads");
-      },
-      icon: isDesk
-          ? const Icon(Icons.download, size: 20)
-          : const Icon(
-              HugeIcons.strokeRoundedDownload05,
-              size: 30,
-              color: Colors.white,
-            ),
+    return _glass(
+      onPressed: () => GoRouter.of(context).push("/downloads"),
+      icon: HugeIcons.strokeRoundedDownload05,
+      tooltip: "Downloads",
     );
   }
 
   static Widget searchBtn(BuildContext context, int ottId) {
-    return IconButton(
-      onPressed: () {
-        GoRouter.of(context).push("/search/$ottId");
-      },
-      icon: isDesk
-          ? const Icon(Icons.search, size: 20)
-          : const Icon(Icons.search, size: 30, color: Colors.white),
+    return _glass(
+      onPressed: () => GoRouter.of(context).push("/search/$ottId"),
+      icon: Icons.search,
+      tooltip: "Search",
     );
   }
 }

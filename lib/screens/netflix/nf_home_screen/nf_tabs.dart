@@ -127,20 +127,23 @@ class NfHeaderTab extends StatelessWidget {
       child: Hero(
         tag: "nf-tab-$name",
         child: Container(
-          margin: const EdgeInsets.all(8),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white70),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: isSelected ? Colors.white : Colors.white38,
+            ),
             color: isSelected
-                ? Colors.white.withOpacity(0.2)
-                : Colors.transparent,
+                ? Colors.white
+                : Colors.black.withValues(alpha: 0.35),
           ),
           child: Text(
             name,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
+            style: TextStyle(
+              color: isSelected ? Colors.black : Colors.white,
+              fontSize: 13.5,
+              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
             ),
           ),
         ),

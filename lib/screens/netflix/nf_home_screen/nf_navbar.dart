@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -48,12 +50,12 @@ class NfNavBar extends StatelessWidget {
         //   color: Colors.white,
         // ),
         icon: Icon(HugeIcons.strokeRoundedGameController03, color: usClr),
-        label: "OTT",
+        label: "OTTs",
       ),
       const _CustomNavItem(
         icon: Icon(CupertinoIcons.add, color: Colors.white),
         uIcon: Icon(Icons.search, color: usClr),
-        label: "New & Hot",
+        label: "Search",
       ),
       _CustomNavItem(
         icon: Container(
@@ -68,7 +70,7 @@ class NfNavBar extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 2),
           child: imgWidget,
         ),
-        label: "My Profile",
+        label: "Profile",
       ),
       //     label: "New & Hot"),
       // CustomNavItem(
@@ -77,49 +79,79 @@ class NfNavBar extends StatelessWidget {
       //     label: "My Profile"),
     ];
 
-    return Container(
-      color: Colors.black.withOpacity(0.6),
-      height: 55,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: items.mapIndexed((i, item) {
-          final isSelected = i == current;
-          return IconButton(
-            onPressed: () {
-              if (i == 0 && current != 0) {
-                GoRouter.of(context).push("/");
-              } else if (i == 1) {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (BuildContext context) {
-                    return OttDrawer(selectedOtt: 0);
-                  },
-                );
-              } else if (i == 3 && current != 3) {
-                GoRouter.of(context).push("/profile");
-              } else if (i == 2) {
-                GoRouter.of(context).push("/search/0");
-              }
-            },
-            icon: Column(
-              children: [
-                isSelected ? item.icon : item.uIcon,
-                const SizedBox(height: 0),
-                Text(
-                  item.label,
-                  style: TextStyle(
-                    fontSize: 9,
-                    color: isSelected ? sClr : usClr,
-                  ),
-                ),
-              ],
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.82),
+            border: const Border(
+              top: BorderSide(color: Color(0xFF262626), width: 0.7),
             ),
-          );
-        }).toList(),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 60,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: items.mapIndexed((i, item) {
+                  final isSelected = i == current;
+                  return Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        if (i == 0 && current != 0) {
+                          GoRouter.of(context).push("/");
+                        } else if (i == 1) {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            builder: (BuildContext context) {
+                              return OttDrawer(selectedOtt: 0);
+                            },
+                          );
+                        } else if (i == 3 && current != 3) {
+                          GoRouter.of(context).push("/profile");
+                        } else if (i == 2) {
+                          GoRouter.of(context).push("/search/0");
+                        }
+                      },
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            height: 3,
+                            width: isSelected ? 22 : 0,
+                            margin: const EdgeInsets.only(bottom: 5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE50914),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                          isSelected ? item.icon : item.uIcon,
+                          const SizedBox(height: 3),
+                          Text(
+                            item.label,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: isSelected ? sClr : usClr,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+        ),
       ),
     );
-
     // return Row(
     //   children: [
     //     BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),

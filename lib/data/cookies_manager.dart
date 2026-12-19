@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:developer';
+
 import 'package:netmirror/api/get_initial.dart';
 import 'package:netmirror/constants.dart';
 
@@ -75,39 +76,64 @@ class CookiesManager {
       _resourceExpire!.isAfter(DateTime.now()) &&
       !_resourceKey!.contains("unknown");
 
+  static Future<bool>? _validating;
+
+  /// Silent session refresh. No ad page is opened and no countdown is
+  /// shown: when the stored cookie is expired we perform the server
+  /// handshake in the background and poll for the issued cookie at short
+  /// intervals, succeeding as soon as the server provides it. If the
+  /// server itself enforces a wait, polling simply continues until it
+  /// issues the cookie (bounded, then [onFailure] is called).
   static Future<void> validate({
-    Function()? onAddOpen,
-    Function(String)? handleAddOpenError,
     Function()? onSuccess,
     Function()? onFailure,
   }) async {
-    if (isExpired) {
-      log("t_hash_t is expired");
-      addHash = await getInitial();
-
-      try {
-        await openAdd(_addhash!);
-        onAddOpen?.call();
-        await Future.delayed(const Duration(seconds: 35), () async {
-          try {
-            final newTHashT = await verifyAdd(_addhash!);
-            log("new t_hash_t $newTHashT");
-            if (newTHashT != null) {
-              tHashT = newTHashT;
-              onSuccess?.call();
-            }
-          } catch (e) {
-            log("exception in getting verify add $e");
-            onFailure?.call();
-          }
-        });
-      } catch (e) {
-        log("Error opening add link: $e");
-        handleAddOpenError?.call(_addhash!);
-      }
-    } else {
+    if (!isExpired) {
       onSuccess?.call();
+      return;
     }
+    _validating ??= _refreshSilently();
+    final ok = await _validating!;
+    _validating = null;
+    if (ok) {
+      onSuccess?.call();
+    } else {
+      onFailure?.call();
+    }
+  }
+
+  static Future<bool> _refreshSilently() async {
+    // A few full handshake cycles; each cycle polls verify every 3s.
+    for (var cycle = 0; cycle < 3; cycle++) {
+      try {
+        addHash = await getInitial();
+      } catch (e) {
+        log("session refresh: initial request failed (cycle $cycle)");
+        await Future.delayed(const Duration(seconds: 3));
+        continue;
+      }
+      try {
+        // Background server handshake only (plain HTTP request);
+        // nothing is opened in a browser and nothing is shown to the user.
+        await openAdd(_addhash!);
+      } catch (e) {
+        log("session refresh: handshake request failed (cycle $cycle)");
+        // Still poll below; the server may issue the cookie regardless.
+      }
+      for (var poll = 0; poll < 25; poll++) {
+        await Future.delayed(const Duration(seconds: 3));
+        try {
+          final newTHashT = await verifyAdd(_addhash!);
+          if (newTHashT != null && newTHashT.isNotEmpty) {
+            tHashT = newTHashT;
+            return true;
+          }
+        } catch (e) {
+          log("session refresh: verify pending (cycle $cycle, poll $poll)");
+        }
+      }
+    }
+    return false;
   }
 
   static Future<String> get validTHashT async {

@@ -180,7 +180,7 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
                           )!,
                           // Base gradient color transitioning to black
                           Color.lerp(
-                            baseColor?.withOpacity(0.5) ?? Colors.black,
+                            baseColor?.withValues(alpha: 0.5) ?? Colors.black,
                             Colors.black.withAlpha(200),
                             scrollProgress,
                           )!,
@@ -201,7 +201,11 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
                 ? const SliverToBoxAdapter(
                     child: SizedBox(
                       height: 600,
-                      child: Center(child: CircularProgressIndicator()),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xFFE50914),
+                        ),
+                      ),
                     ),
                   )
                 : SliverToBoxAdapter(
@@ -214,6 +218,7 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
                             children: [
                               buildSpotlight(backgroundColor, baseColor),
                               ...data!.trays.map((e) => NfHomeRow(tray: e)),
+                              const SizedBox(height: 28),
                             ],
                           ),
                         );
@@ -234,11 +239,11 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
       child: Container(
         height: 500,
         width: double.infinity,
-        margin: const EdgeInsets.only(left: 25, right: 25, top: 8, bottom: 0),
+        margin: const EdgeInsets.only(left: 16, right: 16, top: 6, bottom: 4),
         decoration: BoxDecoration(
           color: baseColor,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white54, width: 0.5),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white24, width: 0.7),
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.25),
@@ -254,7 +259,7 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
             Positioned.fill(
               bottom: 70,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(18),
                 child: CachedNetworkImage(
                   imageUrl:
                       "https://imgcdn.media/poster/c/${data!.spotlightId}.jpg",
@@ -284,7 +289,7 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
                     stops: [0.0, 0.65, 0.75, 1.0],
                     // 0.75 to 1.0, complete base color
                   ),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(18),
                 ),
               ),
             ),
@@ -295,16 +300,30 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
               bottom: 0,
               child: Column(
                 children: [
-                  CachedNetworkImage(
-                    imageUrl:
-                        "https://imgcdn.media/poster/n/${data!.spotlightId}.jpg",
-                    cacheManager: NfSpotLightCacheManager.instance,
-                    height: 115,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: CachedNetworkImage(
+                      imageUrl:
+                          "https://imgcdn.media/poster/n/${data!.spotlightId}.jpg",
+                      cacheManager: NfSpotLightCacheManager.instance,
+                      height: 105,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                   SizedBox(height: 12),
-                  Text(
-                    data!.genre.join("  $Dot  "),
-                    textAlign: TextAlign.center,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Text(
+                      data!.genre.join("  $Dot  "),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFFE5E5E5),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
                   SizedBox(height: 25),
                   Padding(
@@ -319,7 +338,7 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
                               ),
                               shape: WidgetStatePropertyAll<OutlinedBorder>(
                                 RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(9),
                                 ),
                               ),
                             ),
@@ -327,9 +346,16 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.play_arrow),
+                                Icon(Icons.play_arrow, color: Colors.black),
                                 SizedBox(width: 4),
-                                Text("Play", style: TextStyle(fontSize: 16)),
+                                Text(
+                                  "Play",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.black,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -339,14 +365,14 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
                           child: FilledButton(
                             style: ButtonStyle(
                               backgroundColor: WidgetStatePropertyAll<Color>(
-                                Colors.white.withOpacity(0.25),
+                                Colors.white.withValues(alpha: 0.22),
                               ),
                               foregroundColor: WidgetStatePropertyAll<Color>(
                                 Colors.white,
                               ),
                               shape: WidgetStatePropertyAll<OutlinedBorder>(
                                 RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(9),
                                 ),
                               ),
                             ),
@@ -356,7 +382,13 @@ class _NfHomeScreenState extends HomeState<NfHomeModel, NfHomeScreen>
                               children: [
                                 Icon(Icons.add, color: Colors.white, size: 18),
                                 SizedBox(width: 4),
-                                Text("MyList", style: TextStyle(fontSize: 16)),
+                                Text(
+                                  "My List",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ],
                             ),
                           ),

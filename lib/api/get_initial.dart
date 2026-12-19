@@ -11,8 +11,7 @@ Future<String> getInitial() async {
   final url = Uri.parse('$apiUrl/home?app=1');
   const headers = {
     ...commonHeaders,
-    'Accept':
-        'accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+    'Accept': 'accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
     'X-Requested-With': '',
     'Sec-Fetch-Site': 'none',
     'Sec-Fetch-Mode': 'navigate',
@@ -22,8 +21,9 @@ Future<String> getInitial() async {
 
   try {
     // final res = await http.get(url, headers: headers);
-    final res = await http.get(url, headers: headers);
-    print(res.body);
+    final res = await http
+        .get(url, headers: headers)
+        .timeout(const Duration(seconds: 20));
     final status = res.statusCode;
     if (status != 200) throw Exception('http.get error: statusCode= $status');
     final setCookie = res.headers['set-cookie'];
@@ -39,11 +39,11 @@ Future<String> getInitial() async {
   }
 }
 
+/// Background session handshake request. This is a plain HTTP call made
+/// silently by the app; no ad page is opened for the user.
 Future<void> openAdd(String addhash) async {
-  log("openAdd params: addhash=$addhash", name: "http");
   final url = Uri.parse('$addUrl$addhash&a=y&t=0.2822303821745413');
-  log("add link: $url");
-  await http.get(url);
+  await http.get(url).timeout(const Duration(seconds: 20));
 }
 
 Future<String?> verifyAdd(String addhash) async {
@@ -62,21 +62,19 @@ Future<String?> verifyAdd(String addhash) async {
   final data = {'verify': addhash};
   final url = Uri.parse('$apiUrl/verify2.php');
 
-  final res = await http.post(url, headers: headers, body: data);
+  final res = await http
+      .post(url, headers: headers, body: data)
+      .timeout(const Duration(seconds: 20));
   final status = res.statusCode;
   if (status != 200) {
-    log("Verify Add, ${res.body}");
     throw Exception('http.post error: statusCode= $status');
   }
 
-  log(res.body);
   final success = jsonDecode(res.body)['statusup'] == 'All Done';
-  if (success) {
-    return Uri.decodeComponent(
-      res.headers['set-cookie']!.split(";").first.split("=").last,
-    );
+  final setCookie = res.headers['set-cookie'];
+  if (success && setCookie != null && setCookie.isNotEmpty) {
+    return Uri.decodeComponent(setCookie.split(";").first.split("=").last);
   } else {
-    log("verifyADD: null. ${jsonDecode(res.body)}");
     return null;
   }
 }
@@ -90,8 +88,7 @@ Future<String> getPv({int id = 0, OTT ott = OTT.netflix}) async {
   };
   final tHashT = CookiesManager.tHashT;
   final headers = {
-    'accept':
-        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+    'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
     'accept-language': 'en-US,en;q=0.9',
     'cache-control': 'no-cache',
     'cookie': 't_hash_t=${Uri.encodeComponent(tHashT!)}; ott=${ott.cookie};',
@@ -107,8 +104,7 @@ Future<String> getPv({int id = 0, OTT ott = OTT.netflix}) async {
     'sec-fetch-site': 'same-origin',
     'sec-fetch-user': '?1',
     'upgrade-insecure-requests': '1',
-    'user-agent':
-        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   };
 
   final url = Uri.parse('$apiUrl/$path');
@@ -129,8 +125,7 @@ Future<String> getNf({int id = 0, required OTT ott}) async {
   };
   final tHashT = CookiesManager.tHashT;
   final headers = {
-    'accept':
-        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+    'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
     'accept-language': 'en-US,en;q=0.9',
     'cache-control': 'no-cache',
     'cookie': 't_hash_t=${Uri.encodeComponent(tHashT!)}; ott=${ott.cookie};',
@@ -146,8 +141,7 @@ Future<String> getNf({int id = 0, required OTT ott}) async {
     'sec-fetch-site': 'same-origin',
     'sec-fetch-user': '?1',
     'upgrade-insecure-requests': '1',
-    'user-agent':
-        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   };
 
   final params = {'app': "1"};
@@ -171,8 +165,7 @@ Future<String> getHotstar({int id = 0, OTT ott = OTT.hotstar}) async {
   };
   final tHashT = CookiesManager.tHashT;
   final headers = {
-    'accept':
-        'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+    'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
     'accept-language': 'en-US,en;q=0.9',
     'cache-control': 'no-cache',
     'cookie': 't_hash_t=${Uri.encodeComponent(tHashT!)}; ott=${ott.cookie};',
@@ -188,8 +181,7 @@ Future<String> getHotstar({int id = 0, OTT ott = OTT.hotstar}) async {
     'sec-fetch-site': 'same-origin',
     'sec-fetch-user': '?1',
     'upgrade-insecure-requests': '1',
-    'user-agent':
-        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   };
 
   final url = Uri.parse('$apiUrl/$path');

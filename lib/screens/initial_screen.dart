@@ -1,16 +1,15 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:netmirror/api/get_initial.dart';
 import 'package:netmirror/constants.dart';
 import 'package:netmirror/data/cookies_manager.dart';
+import 'package:netmirror/data/options.dart';
 import 'package:netmirror/log.dart';
 import 'package:netmirror/provider/AudioTrackProvider.dart';
-import 'package:netmirror/data/options.dart';
 import 'package:netmirror/widgets/windows_titlebar_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class InitialScreen extends ConsumerStatefulWidget {
   const InitialScreen({super.key});
@@ -21,10 +20,15 @@ class InitialScreen extends ConsumerStatefulWidget {
 
 const l = L("initial");
 
-class _InitialScreenState extends ConsumerState<InitialScreen> {
-  bool counterStarted = false;
-  int counterSeconds = 35;
-  Timer? _timer;
+class _InitialScreenState extends ConsumerState<InitialScreen>
+    with SingleTickerProviderStateMixin {
+  bool _failed = false;
+  bool _slow = false;
+  Timer? _slowTimer;
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
 
   @override
   void initState() {
@@ -34,71 +38,42 @@ class _InitialScreenState extends ConsumerState<InitialScreen> {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _slowTimer?.cancel();
+    _pulse.dispose();
     super.dispose();
   }
 
-  void startCounter({Function? onFinish}) {
-    setState(() {
-      counterStarted = true;
-      counterSeconds = 35;
+  Future<void> _initial() async {
+    if (mounted) {
+      setState(() {
+        _failed = false;
+        _slow = false;
+      });
+    }
+    _slowTimer?.cancel();
+    _slowTimer = Timer(const Duration(seconds: 12), () {
+      if (mounted) setState(() => _slow = true);
     });
 
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (counterSeconds > 0) {
-        setState(() {
-          counterSeconds--;
-        });
-      } else {
-        timer.cancel();
-        onFinish?.call();
-      }
-    });
-  }
-
-  void _initial() async {
     sp = await SharedPreferences.getInstance();
+    if (!mounted) return;
     ref.read(audioTrackProvider.notifier).initial();
     SettingsOptions.initialize(sp!);
     CookiesManager.initialize();
 
+    // Silent session check/refresh in the background. No ad page is
+    // opened and no countdown is shown; we enter home as soon as a
+    // valid session cookie is available.
     await CookiesManager.validate(
-      onAddOpen: startCounter,
-      handleAddOpenError: (String addHash) async {
-        // show message to user
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "Error Open Add Automatically",
-              textAlign: TextAlign.center,
-            ),
-            duration: const Duration(milliseconds: 2500),
-            behavior: SnackBarBehavior.floating,
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            // width: 200,
-            margin: EdgeInsets.symmetric(vertical: 80, horizontal: 10),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
-            ),
-          ),
-        );
-
-        final url = Uri.parse('$addUrl$addHash&a=y&t=0.2822303821745413');
-        await launchUrl(url);
-        startCounter(
-          onFinish: () async {
-            final newTHashT = await verifyAdd(addHash);
-            if (newTHashT != null) {
-              l.log("newTHashT: $newTHashT");
-              CookiesManager.tHashT = newTHashT;
-              GoRouter.of(context).go(SettingsOptions.currentScreen, extra: 0);
-            }
-          },
-        );
-      },
       onSuccess: () {
+        if (!mounted) return;
+        _slowTimer?.cancel();
         GoRouter.of(context).go(SettingsOptions.currentScreen, extra: 0);
+      },
+      onFailure: () {
+        if (!mounted) return;
+        _slowTimer?.cancel();
+        setState(() => _failed = true);
       },
     );
   }
@@ -113,43 +88,81 @@ class _InitialScreenState extends ConsumerState<InitialScreen> {
         title: windowDragArea(),
         elevation: 0,
       ),
-      body: SizedBox(
+      body: Container(
         width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, -0.35),
+            radius: 1.1,
+            colors: [Color(0xFF2A0608), Colors.black],
+            stops: [0.0, 0.75],
+          ),
+        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Image.asset("assets/logos/netflix.png", height: 120, width: 120),
-            const SizedBox(height: 20),
-
-            // Show counter when ads are opened
-            if (counterStarted) ...[
-              const SizedBox(height: 30),
-              Text(
-                "Please wait...",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
+            FadeTransition(
+              opacity: Tween<double>(begin: 0.75, end: 1).animate(
+                CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
+              ),
+              child: Image.asset(
+                "assets/logos/netflix.png",
+                height: 110,
+                width: 110,
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              "NETMIRROR",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 6,
+              ),
+            ),
+            const SizedBox(height: 36),
+            if (_failed) ...[
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 32),
+                child: Text(
+                  "Couldn't connect. Check your internet and try again.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white70, fontSize: 15),
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                "$counterSeconds",
-                style: TextStyle(
-                  color: const Color(0xFFEEEEEE),
-                  fontSize: 48,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 10),
-            ] else ...[
-              const SizedBox(height: 30),
-              const CircularProgressIndicator(color: Colors.red),
               const SizedBox(height: 20),
+              FilledButton(
+                onPressed: _initial,
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFE50914),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 36,
+                    vertical: 14,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: const Text(
+                  "Try Again",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ] else ...[
+              const SizedBox(
+                width: 34,
+                height: 34,
+                child: CircularProgressIndicator(
+                  color: Color(0xFFE50914),
+                  strokeWidth: 3,
+                ),
+              ),
+              const SizedBox(height: 22),
               Text(
-                "Loading...",
-                style: TextStyle(color: Colors.white, fontSize: 18),
+                _slow ? "Still connecting, almost there..." : "Loading...",
+                style: const TextStyle(color: Colors.white70, fontSize: 15),
               ),
             ],
           ],

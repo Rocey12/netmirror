@@ -23,26 +23,47 @@ class NfHomeRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 28),
-          Text(
-            "     ${tray.title}",
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+          const SizedBox(height: 26),
+          Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 3.5,
+                  height: 17,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE50914),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tray.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.only(left: 20),
+              padding: const EdgeInsets.only(left: 16, right: 8),
               scrollDirection: Axis.horizontal,
               itemCount: tray.postIds.length,
               itemBuilder: (c, j) {
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8.0),
+                  padding: const EdgeInsets.only(right: 9.0),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                     child: GestureDetector(
                       onTap: () {
                         goToMovie(context, 0, tray.postIds[j]);
@@ -56,6 +77,28 @@ class NfHomeRow extends StatelessWidget {
                         height: imageHeight,
                         fit: BoxFit.cover,
                         cacheManager: PvSmallCacheManager.instance,
+                        placeholder: (context, url) => Container(
+                          width: imageWidth,
+                          height: imageHeight,
+                          color: const Color(0xFF1A1A1A),
+                          child: const Center(
+                            child: Icon(
+                              Icons.movie_outlined,
+                              color: Color(0xFF555555),
+                            ),
+                          ),
+                        ),
+                        errorWidget: (context, url, error) => Container(
+                          width: imageWidth,
+                          height: imageHeight,
+                          color: const Color(0xFF1A1A1A),
+                          child: const Center(
+                            child: Icon(
+                              Icons.broken_image_outlined,
+                              color: Color(0xFF555555),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -81,19 +124,40 @@ class NfHomeTop10Row extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 28),
-          Text(
-            "     ${tray.title}",
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+          const SizedBox(height: 26),
+          Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 3.5,
+                  height: 17,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE50914),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tray.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.only(left: 20),
+              padding: const EdgeInsets.only(left: 16, right: 8),
               scrollDirection: Axis.horizontal,
               itemCount: tray.postIds.length,
               itemBuilder: (c, j) {
@@ -104,9 +168,9 @@ class NfHomeTop10Row extends StatelessWidget {
                       Positioned(
                         left: 35,
                         child: Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
+                          padding: const EdgeInsets.only(right: 9.0),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(10),
                             child: GestureDetector(
                               onTap: () {
                                 goToMovie(context, 0, tray.postIds[j]);

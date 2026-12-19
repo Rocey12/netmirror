@@ -52,7 +52,11 @@ class OttDrawer extends StatelessWidget {
       expand: false,
       builder: (context, x) {
         return Container(
-          color: Colors.black,
+          decoration: const BoxDecoration(
+            color: Color(0xFF101010),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
           child: NotificationListener(
             // onNotification: (notificaion) {
             // if (notificaion is ScrollMetricsNotification) {
@@ -70,6 +74,7 @@ class OttDrawer extends StatelessWidget {
                 childAspectRatio: 1.8,
               ),
               itemBuilder: (context, index) {
+                final selected = selectedOtt == index;
                 return InkWell(
                   onTap: () {
                     // close the bottom sheet
@@ -80,18 +85,27 @@ class OttDrawer extends StatelessWidget {
                     }
                   },
                   child: Container(
-                    margin: const EdgeInsets.all(5),
+                    margin: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: selectedOtt == index
-                            ? Colors.white
-                            : Colors.transparent,
-                        width: 2,
+                        color: selected
+                            ? const Color(0xFFE50914)
+                            : const Color(0xFF2A2A2A),
+                        width: selected ? 2.4 : 1,
                       ),
+                      boxShadow: selected
+                          ? const [
+                              BoxShadow(
+                                color: Color(0x55E50914),
+                                blurRadius: 18,
+                                spreadRadius: 1,
+                              ),
+                            ]
+                          : null,
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                       child: Image.asset(
                         ottList[index].image,
 
