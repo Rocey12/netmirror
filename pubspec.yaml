@@ -1,5 +1,5 @@
 name: netmirror
-description: "NetMirror - premium dark OTT streaming app (Netflix, Prime Video, Hotstar)."
+description: "NovaPlay (formerly NetMirror 3.1-like) - premium dark OTT streaming app (Netflix, Prime Video, Hotstar)."
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 3.1.0+3
 

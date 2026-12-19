@@ -353,6 +353,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
       ),
     );
     return MaterialApp.router(
+      title: 'NovaPlay',
       key: GlobalKey(),
       debugShowCheckedModeBanner: false,
       darkTheme: theme,

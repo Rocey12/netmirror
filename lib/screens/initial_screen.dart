@@ -165,11 +165,11 @@ class _InitialScreenState extends ConsumerState<InitialScreen>
                 const SizedBox(height: 18),
                 const Text.rich(
                   TextSpan(
-                    text: "Net",
+                    text: "Nova",
                     style: TextStyle(color: Color(0xFFE50914)),
                     children: [
                       TextSpan(
-                        text: "Mirror",
+                        text: "Play",
                         style: TextStyle(color: Color(0xFFF8FAFC)),
                       ),
                     ],
