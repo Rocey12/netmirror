@@ -8,6 +8,7 @@ import 'package:netmirror/data/cookies_manager.dart';
 import 'package:netmirror/data/options.dart';
 import 'package:netmirror/log.dart';
 import 'package:netmirror/provider/AudioTrackProvider.dart';
+import 'package:netmirror/widgets/netmirror_logo.dart';
 import 'package:netmirror/widgets/windows_titlebar_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -159,11 +160,7 @@ class _InitialScreenState extends ConsumerState<InitialScreen>
                   opacity: Tween<double>(begin: 0.75, end: 1).animate(
                     CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
                   ),
-                  child: Image.asset(
-                    "assets/logos/netmirror.png",
-                    height: 110,
-                    width: 110,
-                  ),
+                  child: const NetMirrorLogo(size: 110, borderRadius: 24),
                 ),
                 const SizedBox(height: 18),
                 const Text.rich(

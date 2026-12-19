@@ -10,6 +10,7 @@ import 'package:netmirror/models/cache_model.dart';
 import 'package:netmirror/models/watch_history_model.dart';
 import 'package:netmirror/models/watch_list_model.dart';
 import 'package:netmirror/utils/nav.dart';
+import 'package:netmirror/widgets/netmirror_logo.dart';
 import 'package:netmirror/widgets/windows_titlebar_widgets.dart';
 import 'package:shared_code/models/ott.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -275,10 +276,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.all(8.0),
-                          child: Image.asset(
-                            "assets/logos/netmirror.png",
-                            height: 40,
-                            width: 40,
+                          child: const NetMirrorLogo(
+                            size: 40,
+                            borderRadius: 9,
                           ),
                         ),
                         const SizedBox(width: 16),
