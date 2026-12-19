@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:icons_plus/icons_plus.dart';
 import 'package:netmirror/widgets/ott_drawer.dart';
 
 class HotstarNavbar extends StatelessWidget {
@@ -22,7 +21,7 @@ class HotstarNavbar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _buildNavItem(0, context, FontAwesome.house_solid, 'Home', size: 20),
+          _buildNavItem(0, context, Icons.home, 'Home', size: 20),
           // _buildNavItem(1, context, HugeIcons.strokeRoundedPlay, 'OTT'),
           _buildNavItem(1, context, HugeIcons.strokeRoundedMenuSquare, 'OTT'),
           _buildNavItem(3, context, Icons.download_outlined, 'Downloads'),

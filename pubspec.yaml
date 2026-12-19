@@ -26,7 +26,6 @@ dependencies:
   html: any
   http: ^1.4.0
   hugeicons: ^0.0.11
-  icons_plus: ^5.0.0
   lottie: ^3.3.1
   media_kit: ^1.1.11
   media_kit_libs_video: ^1.0.5
