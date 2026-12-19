@@ -1,0 +1,77 @@
+name: iOS IPA (unsigned)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    name: Build unsigned NetMirror IPA
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show build tools
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+          pod --version || true
+
+      - name: Install latest stable Flutter
+        run: |
+          git clone --depth 1 -b stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" config --no-analytics
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build iOS (release, unsigned)
+        run: |
+          flutter build ios --release --no-codesign \
+            --build-name=1.1.0 \
+            --build-number=${{ github.run_number }}
+
+      - name: Verify app bundle (scene manifest + minimum OS)
+        run: |
+          APP="build/ios/iphoneos/Runner.app"
+          test -d "$APP"
+          /usr/libexec/PlistBuddy -c "Print :UIApplicationSceneManifest" "$APP/Info.plist"
+          echo "MinimumOSVersion:"
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP/Info.plist"
+          echo "Bundle ID:"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          ls -la "$APP" | head -30
+
+      - name: Package unsigned IPA
+        run: |
+          rm -rf Payload NetMirror-unsigned.ipa
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry NetMirror-unsigned.ipa Payload
+          shasum -a 256 NetMirror-unsigned.ipa | tee NetMirror-unsigned.ipa.sha256
+          ls -lh NetMirror-unsigned.ipa
+          unzip -l NetMirror-unsigned.ipa | head -20
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetMirror-unsigned-ipa
+          path: |
+            NetMirror-unsigned.ipa
+            NetMirror-unsigned.ipa.sha256
+          if-no-files-found: error
